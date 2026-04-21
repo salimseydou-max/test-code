@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Voice Joke Club</title>
+  <meta
+    name="description"
+    content="A mobile-first joke app with diverse infinite feed, account tools, and smooth modern app navigation."
+  />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="application-name" content="Voice Joke Club" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Joke Club" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icons/original-icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+  />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("vjc.preferences.v1");
+        if (!raw) {
+          return;
+        }
+        var parsed = JSON.parse(raw) || {};
+        var theme = String((parsed.appearance && parsed.appearance.theme) || "").toLowerCase();
+        var resolved = theme;
+        if (theme === "system") {
+          resolved =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        }
+        var normalized = resolved === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", normalized);
+        document.documentElement.style.colorScheme = normalized;
+      } catch (error) {
+        // Keep first paint resilient if localStorage is unavailable.
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/app/styles/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <h1 class="sr-only">Voice Joke Club</h1>
+    <header class="app-header" aria-label="Voice Joke Club header">
+      <div class="top-toolbar">
+        <div class="brand-block" role="img" aria-label="Voice Joke Club">
+          <span class="brand-emoji" aria-hidden="true">😂</span>
+          <div class="brand-text">
+            <strong class="app-title">Voice Joke Club</strong>
+            <span class="app-subtitle">Scroll and laugh endlessly</span>
+          </div>
+        </div>
+
+        <div class="global-search-wrap">
+          <label class="sr-only" for="global-search-input">Search jokes</label>
+          <input
+            id="global-search-input"
+            data-global-search-input
+            class="global-search-input"
+            type="search"
+            data-i18n-placeholder="search.placeholder"
+            placeholder="Search jokes, tags, categories..."
+            autocomplete="off"
+          />
+          <button type="button" class="global-search-clear" data-global-search-clear aria-label="Clear search">
+            ✕
+          </button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button
+            class="profile-circle-button"
+            data-profile-menu-toggle
+            aria-label="Open profile menu"
+            aria-expanded="false"
+            type="button"
+          >
+            <img class="profile-circle-avatar" data-header-profile-avatar alt="Profile" hidden />
+            <span class="profile-circle-initial" data-header-profile-initial>U</span>
+          </button>
+          <button
+            class="icon-button menu-toggle"
+            data-overflow-menu-toggle
+            aria-label="Open app menu"
+            aria-expanded="false"
+            type="button"
+          >
+            <span aria-hidden="true">⋮</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="primary-tabs" aria-label="Primary app sections">
+        <button class="tab-button is-active" data-tab-route="/feed" type="button" data-i18n="nav.feed">Feed</button>
+        <button class="tab-button" data-tab-route="/submit" type="button" data-i18n="nav.submit">Submit Joke</button>
+      </nav>
+
+      <section class="profile-menu" data-profile-menu hidden>
+        <div class="overflow-menu-header">
+          <strong data-i18n="menu.profile">Profile</strong>
+          <button type="button" class="text-button" data-profile-menu-close data-i18n="common.close">Close</button>
+        </div>
+        <div class="profile-menu-list">
+          <button class="menu-item" data-profile-route="/profile" type="button" data-i18n="menu.profile">
+            Profile
+          </button>
+          <button class="menu-item" data-profile-action="edit-info" type="button" data-i18n="menu.editInfo">
+            Edit Info
+          </button>
+          <button class="menu-item" data-profile-route="/settings" type="button" data-i18n="menu.settings">
+            Settings
+          </button>
+          <button class="menu-item" data-profile-route="/notifications" type="button">
+            <span data-i18n="menu.notifications">Notifications</span>
+            <span class="menu-alert-badge" data-profile-alert-badge hidden>0</span>
+          </button>
+          <button class="menu-item" data-profile-action="logout" type="button" data-i18n="menu.logout">
+            Log Out
+          </button>
+        </div>
+      </section>
+
+      <section class="overflow-menu" data-overflow-menu hidden>
+        <div class="overflow-menu-header">
+          <strong>Menu</strong>
+          <button type="button" class="text-button" data-overflow-menu-close data-i18n="common.close">Close</button>
+        </div>
+        <div class="overflow-menu-list">
+          <button class="menu-item" data-menu-route="/about" type="button" data-i18n="menu.about">
+            About / Creator
+          </button>
+          <button class="menu-item" data-menu-route="/privacy" type="button" data-i18n="menu.privacy">
+            Privacy policy
+          </button>
+          <button class="menu-item" data-menu-route="/help" type="button" data-i18n="menu.help">
+            Help center
+          </button>
+          <button class="menu-item" data-menu-route="/settings" type="button" data-i18n="menu.social">
+            Social links
+          </button>
+          <button class="menu-item" data-menu-route="/contact" type="button" data-i18n="menu.contact">
+            Contact support
+          </button>
+        </div>
+      </section>
+    </header>
+
+    <main class="app-main" id="app-main">
+      <section class="app-view is-active" data-view="/feed" aria-label="Joke feed section">
+        <p class="feed-search-meta" data-feed-search-meta data-i18n="search.meta.default">
+          Mixing AI, user, trending, recent, and random jokes.
+        </p>
+        <div class="feed-list" data-feed-list aria-live="polite" role="feed" aria-busy="false"></div>
+        <div class="skeleton-host" data-feed-skeleton hidden></div>
+        <div class="feed-loading" data-feed-loading hidden role="status" aria-live="polite">
+          <span class="sr-only">Loading more jokes</span>
+          <div class="spinner" aria-hidden="true"></div>
+        </div>
+        <div class="feed-empty" data-feed-empty hidden>
+          No jokes found. Try a different search keyword or keep scrolling for fresh content.
+        </div>
+        <div data-feed-sentinel aria-hidden="true"></div>
+      </section>
+
+      <section class="app-view" data-view="/submit" hidden aria-label="Submit joke section">
+        <article class="section-card">
+          <h2 class="section-title">Submit a Joke</h2>
+          <p class="section-copy">
+            Share clean jokes with the community. Submissions can appear in the mixed feed.
+          </p>
+          <form class="submit-form" data-submit-form>
+            <label for="submit-joke-text" class="section-copy">Your joke</label>
+            <textarea
+              id="submit-joke-text"
+              class="submit-textarea"
+              data-submit-text
+              maxlength="480"
+              placeholder="Write your joke here..."
+              required
+            ></textarea>
+            <div class="form-grid-two">
+              <label class="field-label">
+                Category
+                <select data-submit-category class="form-select">
+                  <option value="random">Random</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+              <label class="field-label">
+                Tags (comma-separated)
+                <input type="text" data-submit-tags class="form-input" placeholder="work, family, tech" />
+              </label>
+            </div>
+            <div class="submit-footer">
+              <span class="submit-counter" data-submit-counter>0/480</span>
+              <button class="submit-button" data-submit-button type="submit">Submit Joke</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <section class="app-view" data-view="/profile" hidden aria-label="Profile section">
+        <article class="section-card">
+          <h2 class="section-title">Profile overview</h2>
+          <p class="section-copy">
+            Account details, saved jokes, submitted jokes, reaction history, and comment history are all managed here.
+          </p>
+          <div class="profile-overview-grid">
+            <div class="summary-chip"><span class="summary-label">Saved jokes</span><strong data-profile-summary-saved>0</strong></div>
+            <div class="summary-chip"><span class="summary-label">Submitted</span><strong data-profile-summary-submitted>0</strong></div>
+            <div class="summary-chip"><span class="summary-label">Reactions</span><strong data-profile-summary-reactions>0</strong></div>
+            <div class="summary-chip"><span class="summary-label">Comments</span><strong data-profile-summary-comments>0</strong></div>
+          </div>
+        </article>
+
+        <article class="section-card" data-profile-auth-card>
+          <h2 class="section-title">Sign in or create account</h2>
+          <p class="section-copy">
+            Quick sign-in and sign-up forms using email and password.
+          </p>
+          <div class="auth-switcher" role="tablist" aria-label="Authentication mode">
+            <button
+              class="auth-switch-button is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-auth-mode-button="signin"
+              data-i18n="profile.signIn"
+            >
+              Sign in
+            </button>
+            <button
+              class="auth-switch-button"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-auth-mode-button="signup"
+              data-i18n="profile.signUp"
+            >
+              Create account
+            </button>
+          </div>
+
+          <form class="mini-form auth-pane is-active" data-profile-login-form data-auth-panel="signin">
+            <input class="form-input" type="email" name="identifier" placeholder="Email" required />
+            <input class="form-input" type="password" name="password" placeholder="Password" required />
+            <button class="submit-button" type="submit" data-i18n="profile.signIn">Sign in</button>
+            <button class="text-button" type="button" data-profile-google-login data-i18n="auth.google">
+              Continue with Google
+            </button>
+          </form>
+
+          <form class="mini-form auth-pane" data-profile-signup-form data-auth-panel="signup" hidden>
+            <input class="form-input" type="text" name="username" placeholder="Username" required />
+            <input class="form-input" type="email" name="email" placeholder="Email" required />
+            <input class="form-input" type="password" name="password" placeholder="Password" required />
+            <label class="field-label">
+              Preferred language
+              <select class="form-select" name="language" data-signup-language required></select>
+            </label>
+            <label class="field-label">
+              Optional profile picture
+              <input class="form-input" type="file" name="avatar" accept="image/png,image/jpeg,image/webp" />
+            </label>
+
+            <button class="submit-button" type="submit" data-i18n="profile.signUp">Create account</button>
+          </form>
+        </article>
+
+        <article class="section-card" data-profile-account-card hidden>
+          <div class="profile-summary">
+            <img src="" alt="Profile avatar" class="profile-avatar" data-profile-avatar />
+            <div>
+              <h2 class="section-title" data-profile-name>User</h2>
+              <p class="section-copy profile-email" data-profile-email></p>
+              <p class="section-copy profile-phone" data-profile-phone></p>
+              <p class="section-copy profile-stats" data-profile-stats></p>
+            </div>
+            <button type="button" class="text-button" data-profile-logout>Log out</button>
+          </div>
+
+          <form class="mini-form" data-profile-edit-form>
+            <h3 class="mini-form-title">Edit account</h3>
+            <input class="form-input" type="text" name="displayName" placeholder="Display name" required />
+            <input class="form-input" type="email" name="email" placeholder="Email" disabled />
+            <input class="form-input" type="text" name="phoneNumber" placeholder="Phone number" />
+            <label class="field-label">
+              Language
+              <select class="form-select" name="language" data-profile-language></select>
+            </label>
+            <label class="field-label">
+              Update profile picture
+              <input class="form-input" type="file" name="avatar" accept="image/png,image/jpeg,image/webp" />
+            </label>
+            <button class="submit-button" type="submit">Save profile</button>
+          </form>
+
+          <div class="profile-collections">
+            <section class="mini-list-card">
+              <h3 class="mini-list-title">Saved jokes</h3>
+              <div data-profile-saved-list></div>
+            </section>
+            <section class="mini-list-card">
+              <h3 class="mini-list-title">Submitted jokes</h3>
+              <div data-profile-submitted-list></div>
+            </section>
+            <section class="mini-list-card">
+              <h3 class="mini-list-title">Reaction history</h3>
+              <div data-profile-reactions-list></div>
+            </section>
+            <section class="mini-list-card">
+              <h3 class="mini-list-title">Comment history</h3>
+              <div data-profile-comments-list></div>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <section class="app-view" data-view="/settings" hidden aria-label="Settings section">
+        <article class="section-card">
+          <h2 class="section-title" data-i18n="settings.title">Settings</h2>
+          <p class="section-copy">
+            Centralized preferences for notifications, appearance, privacy, social links, and account management.
+          </p>
+          <div class="settings-overview-grid">
+            <div class="summary-chip"><span class="summary-label">Notifications</span><strong>Local + scalable</strong></div>
+            <div class="summary-chip"><span class="summary-label">Appearance</span><strong>Theme controls</strong></div>
+            <div class="summary-chip"><span class="summary-label">Privacy</span><strong>User controlled</strong></div>
+            <div class="summary-chip"><span class="summary-label">Social links</span><strong>Settings only</strong></div>
+          </div>
+
+          <article class="mini-list-card settings-account-card">
+            <h3 class="mini-list-title">Personal account info</h3>
+            <p class="section-copy" data-settings-account-info>
+              Sign in to manage your account information.
+            </p>
+          </article>
+
+          <form class="settings-form" data-settings-form>
+            <div class="settings-group">
+              <h3>Appearance</h3>
+              <label class="field-label">
+                <span data-i18n="settings.language">Language</span>
+                <select name="language" class="form-select"></select>
+              </label>
+              <label class="field-label">
+                Theme
+                <select name="theme" class="form-select">
+                  <option value="dark">Dark</option>
+                  <option value="light">Light</option>
+                  <option value="system">System</option>
+                </select>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="compactCards" />
+                Compact cards
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <h3>Notifications</h3>
+              <label class="checkbox-row"><input type="checkbox" name="notifNewJokes" /> New jokes</label>
+              <label class="checkbox-row"><input type="checkbox" name="notifReplies" /> Comment replies</label>
+              <label class="checkbox-row"><input type="checkbox" name="notifUpdates" /> Feature updates</label>
+              <label class="checkbox-row"><input type="checkbox" name="notifActivity" /> User activity</label>
+            </div>
+
+            <div class="settings-group">
+              <h3>Privacy</h3>
+              <label class="field-label">
+                Profile visibility
+                <select name="profileVisibility" class="form-select">
+                  <option value="private">Private</option>
+                  <option value="friends">Friends only</option>
+                  <option value="public">Public</option>
+                </select>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="allowActivitySync" />
+                Allow activity sync
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <h3>Social links (private in settings only)</h3>
+              <input class="form-input" type="url" name="socialWebsite" placeholder="Website URL" />
+              <input class="form-input" type="text" name="socialX" placeholder="X handle" />
+              <input class="form-input" type="text" name="socialInstagram" placeholder="Instagram handle" />
+              <input class="form-input" type="text" name="socialYoutube" placeholder="YouTube channel" />
+            </div>
+
+            <div class="submit-footer">
+              <button class="text-button" type="button" data-settings-reset data-i18n="common.reset">Reset</button>
+              <button class="submit-button" type="submit" data-settings-save data-i18n="common.save">
+                Save settings
+              </button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <section class="app-view" data-view="/notifications" hidden aria-label="Notifications section">
+        <article class="section-card">
+          <div class="section-title-row">
+            <h2 class="section-title">Alerts / Notifications</h2>
+            <button type="button" class="text-button" data-notifications-mark-all>Mark all read</button>
+          </div>
+          <p class="section-copy">
+            Alerts include new jokes, replies, app updates, and account activity. Ready for future backend push.
+          </p>
+          <div class="notification-info-grid">
+            <div class="summary-chip"><span class="summary-label">New jokes</span><strong>Enabled</strong></div>
+            <div class="summary-chip"><span class="summary-label">Replies</span><strong>Enabled</strong></div>
+            <div class="summary-chip"><span class="summary-label">Updates</span><strong>Enabled</strong></div>
+            <div class="summary-chip"><span class="summary-label">Activity</span><strong>Enabled</strong></div>
+          </div>
+          <div data-notifications-list></div>
+        </article>
+      </section>
+
+      <section class="app-view" data-view="/about" hidden aria-label="About section">
+        <article class="section-card">
+          <h2 class="section-title">About Voice Joke Club</h2>
+          <p class="section-copy">
+            Voice Joke Club is a mobile-first joke app inspired by modern social feed experiences.
+          </p>
+          <div class="about-grid">
+            <section class="mini-list-card">
+              <h3 class="mini-list-title">About the creator</h3>
+              <p class="section-copy">
+                Built with focus on smooth UX, modular architecture, and scalable social interactions.
+              </p>
+            </section>
+            <section class="mini-list-card">
+              <h3 class="mini-list-title">Feed quality</h3>
+              <p class="section-copy">
+                Source balancing rotates AI, user, trending, recent, and random jokes for a natural mix.
+              </p>
+            </section>
+            <section class="mini-list-card">
+              <h3 class="mini-list-title">Interaction tools</h3>
+              <p class="section-copy">
+                Reactions, comments, copy, share, save, and image export are optimized for compact mobile cards.
+              </p>
+            </section>
+            <section class="mini-list-card">
+              <h3 class="mini-list-title">Future ready</h3>
+              <p class="section-copy">
+                Local-first modules are ready for backend sync, server search, and scalable account infrastructure.
+              </p>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <section class="app-view" data-view="/privacy" hidden aria-label="Privacy policy section">
+        <article class="section-card">
+          <h2 class="section-title">Privacy policy</h2>
+          <p class="section-copy">
+            We store your local interactions and preferences on your device to improve app experience.
+            Account sessions and profile data use secure auth and are designed for future backend hardening.
+          </p>
+          <p class="section-copy">
+            Social links are private and only visible in Settings. No premium or monetization UI is shown while
+            monetization flags remain disabled.
+          </p>
+        </article>
+      </section>
+
+      <section class="app-view" data-view="/help" hidden aria-label="Help center section">
+        <article class="section-card">
+          <h2 class="section-title">Help center</h2>
+          <p class="section-copy">
+            Need assistance? Try these steps first:
+          </p>
+          <ul class="section-list">
+            <li>Refresh the app if the feed appears stale.</li>
+            <li>Check Settings for notifications and privacy preferences.</li>
+            <li>Use Profile to verify account and personal details.</li>
+            <li>Report issues through Contact support.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="app-view" data-view="/contact" hidden aria-label="Contact support section">
+        <article class="section-card">
+          <h2 class="section-title">Contact support</h2>
+          <p class="section-copy">
+            For feedback or support requests, reach out through:
+          </p>
+          <ul class="section-list">
+            <li>Email: support@voicejokeclub.app</li>
+            <li>Community feedback: feedback@voicejokeclub.app</li>
+            <li>General contact: hello@voicejokeclub.app</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="app-view" data-view="/future-premium" hidden aria-label="Future premium info">
+        <article class="section-card">
+          <h2 class="section-title">Premium is under development</h2>
+          <p class="section-copy">
+            We are building premium capabilities carefully behind the scenes to ensure quality and reliability.
+          </p>
+          <p class="section-copy">
+            Free jokes remain fully available while this work continues. Thanks for enjoying the app.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <div class="toast" data-toast role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="/app/main.js"></script>
+</body>
+</html>
